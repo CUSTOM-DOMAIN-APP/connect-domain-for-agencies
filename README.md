@@ -2,7 +2,7 @@
 
 Connect client domains to the sites you host, under your brand, without collecting registrar logins.
 
-[Custom domains for agencies on customdomain.ai](https://customdomain.ai/gh/agencies) · [Agencies in the docs](https://docs.customdomain.ai/docs/use-cases/agencies) · [Start free: first ten domains, no card](https://app.customdomain.ai/signup)
+[Custom domains for agencies on customdomain.ai](https://customdomain.ai/gh/agencies) · [Agencies in the docs](https://docs.customdomain.ai/docs/use-cases/agencies) · [Sign up, Sandbox is free for testing](https://app.customdomain.ai/signup)
 
 Managing forty client sites means managing forty domains that live wherever the client happened to buy them.
 This repository is the operational playbook for that: how a domain actually goes live, the three ways a client
@@ -60,7 +60,7 @@ Four workflows cover them, and none of them puts a registrar login in your hands
 1. **The client approves at their own provider.** For the 7 providers with a one-click rail (Cloudflare,
    DigitalOcean, DNSimple, Netlify, Vercel and WordPress.com by OAuth, NameSilo by Domain Connect), the client
    signs in at the provider and approves one scoped change. You never see a credential.
-2. **The client creates a scoped token.** For the 66 providers on the API-token rail (GoDaddy, Amazon Route 53,
+2. **The client creates a scoped token.** For the providers on the API-token rail (GoDaddy, Amazon Route 53,
    IONOS, Porkbun and Hetzner among them), the client creates a token limited to DNS and pastes it into the
    widget, which uses it once and discards it by default. At GoDaddy that is a Personal Access Token with only
    `domains.domain:read` and `domains.dns:update`; Route 53 can instead grant an access role to CustomDomain™'s
@@ -68,7 +68,7 @@ Four workflows cover them, and none of them puts a registrar login in your hands
 3. **Someone else finishes it.** Start the connection in the widget, then use **Share** to send a link (it
    expires after 30 days) to whoever controls the client's DNS. They complete the step in the same flow, and
    you get `connection.live` when the domain is serving.
-4. **No one can automate this provider.** For the other 116 providers in the census, the widget names the
+4. **No one can automate this provider.** For the other providers in the census, the widget names the
    provider, shows the exact records in that provider's own terms, and verifies them in public DNS as they
    appear. The client or their IT adds them; you watch the status.
 
@@ -99,11 +99,11 @@ flattening, ALIAS, ANAME) or A records you accept responsibility for updating.
 The copy-paste step can be removed three ways. The split below is the live census at `GET
 https://api.customdomain.ai/v1/providers/census`, counted 2026-10-30.
 
-| Rail | Providers (of 189) | Client effort | Credentials you handle |
+| Rail | Census `mode` | Client effort | Credentials you handle |
 |---|---|---|---|
 | One-click provider authorization | 7 (6 provider OAuth, 1 provider-hosted Domain Connect) | Approve inside their own provider session | None |
-| Scoped API token | 66 | Supply one DNS-scoped token, used once by default | None |
-| Guided manual with automatic verification | 116 | Paste the exact records for their detected provider | None |
+| Scoped API token | `api` | Supply one DNS-scoped token, used once by default | None |
+| Guided manual with automatic verification | `manual` | Paste the exact records for their detected provider | None |
 
 Control is proven by whichever rail wrote the records; on the manual path, proof is the records resolving to the
 exact expected values, never "the name resolves to something". There is no TXT ownership token. The product docs
@@ -125,17 +125,17 @@ reference](https://docs.customdomain.ai/docs/api-reference). Buying a domain is 
 
 ## Where this loses
 
-Plan prices and allowances are in the facts block below. Read the monthly number, not the annual one. A tier is
-sold per year and metered per UTC calendar month at `ceil(domains_per_year / 12)`, so the question is how many
-*new* connections you create in a busy month. Keeping an existing one costs nothing. Entri is the vendor you are
+Plan prices and allowances are in the facts block below. Read the monthly number, not the annual one. Each plan includes a number of domains connected each UTC calendar month, so the question is how many
+*new* connections you create in a busy month. Keeping an existing one costs nothing, and past the included number connections are
+recorded and keep working. The incumbent is the vendor you are
 most likely comparing against. Read 2026-08-19, its entry tier is $249/mo for 600 domains a year, with no free
-tier. Where Entri is ahead: in [Domain-Connect/Templates](https://github.com/Domain-Connect/Templates),
-goentri.com ships 77 one-click templates and customdomain.ai ships 18 (counted 2026-09-26). That gap is real and
+tier. Where the incumbent is ahead: in [Domain-Connect/Templates](https://github.com/Domain-Connect/Templates),
+it ships 77 one-click templates and customdomain.ai ships 18 (counted 2026-09-26). That gap is real and
 it is theirs.
 
 ## Limits and known gaps
 
-- **Nobody has broad one-click coverage, including us.** 116 of the 189 known providers have no automated write rail at all, for any vendor. The useful evaluation question is how good the manual path is, not how many providers a brochure claims.
+- **Nobody has broad one-click coverage, including us.** Many known providers have no automated write rail at all, for any vendor. The useful evaluation question is how good the manual path is, not how many providers a brochure claims.
 - **Drift webhooks are off by default.** The hourly sweep runs, but `domain.record_missing` and `domain.record_restored` are gated behind a deployment flag the hosted service leaves off. Build alerting on `POST /v1/monitor:check` until that changes.
 - **A stale CAA record blocks issuance silently.** RFC 8659 CAA is honored by every public CA, so `CAA 0 issue "digicert.com"` from a 2019 vendor relationship fails certificate issuance while every DNS record you added is correct. Run `dig +short CAA northwind.com` before you promise a launch time.
 - **SSO and SCIM are not built.** No tier grants them.
@@ -143,18 +143,17 @@ it is theirs.
 <!-- facts:start -->
 ## Facts and sources
 
-Read from the live endpoints on 2026-10-30. Every number in this README traces to a row here or to a source named
+Read from the live endpoints; the plan rows follow the December 2026 pricing change. Every number in this README traces to a row here or to a source named
 where it is used. If one does not, open an issue with the file and line.
 
 | Fact | Value | Source |
 |---|---|---|
-| DNS providers known | 189 | [`/v1/providers/census`](https://api.customdomain.ai/v1/providers/census) |
-| Automatic path | 73: 66 by scoped API key, 6 by provider sign-in (OAuth), 1 by one-click setup (Domain Connect) | census `mode` |
-| Exact records and provider steps | 116 | census `mode` |
+| DNS providers known | See the live list | [`/v1/providers/census`](https://api.customdomain.ai/v1/providers/census) |
+| Automatic path | Providers whose `mode` is `api` (scoped API key), `oauth` (provider sign-in) or `dc` (Domain Connect, one-click setup) | census `mode` |
+| Exact records and provider steps | Providers whose `mode` is `manual` | census `mode` |
 | Going live | No TXT ownership record. A domain goes `live` when every record resolves. Statuses: `pending`, `propagating`, `live`, `failed` | [Connections](https://docs.customdomain.ai/docs/concepts/connections) |
-| HTTPS on the CustomDomain™ edge | Growth and up. On Starter and Startup, domains point at your servers and you serve TLS | [`/v1/plans`](https://api.customdomain.ai/v1/plans) |
-| Plans | Starter $10 a month, 10 domains a year, hard cap. Startup $149 a month, 600 a year. Growth $649 a month, 600 a year. Premium and Enterprise by contract, 12,000 a year. 14 day trial on Starter, Startup and Growth | [`/v1/plans`](https://api.customdomain.ai/v1/plans) |
-| Free to start | A new workspace connects its first ten domains free. No card needed to sign up | [Plans and quotas](https://docs.customdomain.ai/docs/billing/plans-and-quotas) |
+| HTTPS on the CustomDomain™ edge | Scale and up. On Core, domains point at your servers and you serve TLS | [`/v1/plans`](https://api.customdomain.ai/v1/plans) |
+| Plans | Core $99 a month, includes 100 domains connected each month. Scale $899 a month, includes 1,000 a month. Enterprise by contract. No free trial on any plan. Past the included domains, connections are recorded and keep working | [`/v1/plans`](https://api.customdomain.ai/v1/plans) |
 | REST API | 163 operations on 140 paths, OpenAPI 3.1.0 | [`/v1/openapi.json`](https://api.customdomain.ai/v1/openapi.json) |
 | MCP server | `customdomain-mcp` 0.6.0, 20 tools. Buying a domain through MCP is off on the hosted service | [`mcp.json`](https://mcp.customdomain.ai/.well-known/agent/mcp.json) |
 
@@ -163,7 +162,7 @@ Check the provider split yourself:
 ```sh
 curl -s https://api.customdomain.ai/v1/providers/census \
   | python3 -c 'import json,sys,collections; d=json.load(sys.stdin); print(d["count"], collections.Counter(p["mode"] for p in d["providers"]))'
-# 189 Counter({'manual': 116, 'api': 66, 'oauth': 6, 'dc': 1})
+# prints the provider count, then the count per mode
 ```
 <!-- facts:end -->
 
