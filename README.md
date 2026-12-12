@@ -125,7 +125,7 @@ reference](https://docs.customdomain.ai/docs/api-reference). Buying a domain is 
 
 ## Where this loses
 
-Plan prices and allowances are in the facts block below. Read the monthly number, not the annual one. Each plan includes a number of domains connected each UTC calendar month, so the question is how many
+Plan prices and allowances are in the facts block below. Each plan includes a number of domains connected each UTC calendar month, so the question is how many
 *new* connections you create in a busy month. Keeping an existing one costs nothing, and past the included number connections are
 recorded and keep working. The incumbent is the vendor you are
 most likely comparing against. Read 2026-08-19, its entry tier is $249/mo for 600 domains a year, with no free
@@ -143,7 +143,7 @@ it is theirs.
 <!-- facts:start -->
 ## Facts and sources
 
-Read from the live endpoints; the plan rows follow the December 2026 pricing change. Every number in this README traces to a row here or to a source named
+Plan rows updated December 2026 with the pricing change; the other rows were read from the live endpoints on 2026-10-30. Every number in this README traces to a row here or to a source named
 where it is used. If one does not, open an issue with the file and line.
 
 | Fact | Value | Source |
